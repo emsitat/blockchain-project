@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AcadLedger — Credential Registry Workbench</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand" data-section="home">
+        <div class="logo-mark">AL</div>
+        <div>
+          <strong>AcadLedger</strong>
+          <span>Credential Workbench</span>
+        </div>
+      </div>
+
+      <nav class="side-nav">
+        <button class="nav-link active" data-section="home"><span>01</span> Tổng quan</button>
+        <button class="nav-link" data-section="student"><span>02</span> Sinh viên</button>
+        <button class="nav-link" data-section="issuer"><span>03</span> Tổ chức cấp bằng</button>
+        <button class="nav-link" data-section="verify"><span>04</span> Xác minh</button>
+      </nav>
+
+      <div class="wallet-panel">
+        <p>Wallet</p>
+        <button id="connectBtn" class="primary full">Connect Wallet</button>
+        <div id="walletStatus" class="status">Wallet not connected</div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <section id="home" class="page active-page">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <div class="tagline">Blockchain Academic Credential System</div>
+            <h1>Academic credentials without exposing the whole transcript.</h1>
+            <p>
+              Demo hệ thống cấp phát và xác minh văn bằng học thuật bằng ECC signature, Merkle selective disclosure,
+              on-chain issuer registry và revocation list.
+            </p>
+            <div class="hero-actions">
+              <button class="primary" data-section="student">Tạo proof mẫu</button>
+              <button class="secondary" data-section="issuer">Issuer ký credential</button>
+              <button class="ghost" data-section="verify">Verifier kiểm tra</button>
+            </div>
+          </div>
+          <div class="flow-card">
+            <div class="flow-step"><b>1</b><span>Course/grade → leaf</span></div>
+            <div class="flow-line"></div>
+            <div class="flow-step"><b>2</b><span>Leaf set → Merkle root</span></div>
+            <div class="flow-line"></div>
+            <div class="flow-step"><b>3</b><span>Issuer signs root by EIP-712</span></div>
+            <div class="flow-line"></div>
+            <div class="flow-step"><b>4</b><span>Verifier checks proof + revoke status</span></div>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <article>
+            <small>Cryptography</small>
+            <h3>ECC / ECDSA</h3>
+            <p>Issuer wallet signs credential roots using EIP-712 typed data.</p>
+          </article>
+          <article>
+            <small>Privacy</small>
+            <h3>Merkle Proof</h3>
+            <p>Student reveals only one selected course/grade leaf.</p>
+          </article>
+          <article>
+            <small>Blockchain</small>
+            <h3>Registry</h3>
+            <p>Authorized issuers and revoked credentials are checked on-chain.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="student" class="page">
+        <div class="section-title">
+          <span>Holder / Student</span>
+          <h2>Tạo selective-disclosure proof</h2>
+          <p>Mỗi môn học và điểm được hash thành một leaf. Sinh viên chỉ chia sẻ leaf/proof của môn cần xác minh.</p>
+        </div>
+
+        <div class="grid two">
+          <article class="card form-card">
+            <h3>Thông tin credential mẫu</h3>
+            <label>Student ID</label>
+            <input id="studentId" value="20210001" />
+            <label>Course code</label>
+            <input id="courseCode" value="IT4010" />
+            <label>Course name</label>
+            <input id="courseName" value="Blockchain Technology" />
+            <label>Grade</label>
+            <input id="grade" value="A" />
+            <button id="generateProofBtn" class="primary full">Generate Merkle Root & Proof</button>
+          </article>
+
+          <article class="card transcript-card">
+            <h3>Transcript mẫu trong demo</h3>
+            <div class="transcript-table">
+              <div><b>Course</b><b>Grade</b></div>
+              <div><span>Blockchain Technology</span><span>A</span></div>
+              <div><span>Database Systems</span><span>B+</span></div>
+              <div><span>Network Security</span><span>A-</span></div>
+              <div><span>Software Engineering</span><span>B</span></div>
+            </div>
+            <div class="note-box">Sau khi generate, hệ thống tự điền Merkle root, leaf và proof vào các phần Issuer/Verifier.</div>
+          </article>
+        </div>
+      </section>
+
+      <section id="issuer" class="page">
+        <div class="section-title">
+          <span>University / Issuer</span>
+          <h2>Ký và phát hành credential root</h2>
+          <p>Luồng chính dùng ECC/EIP-712: ví của trường ký Merkle root, contract recover signer và kiểm tra ISSUER_ROLE.</p>
+        </div>
+
+        <div class="grid two">
+          <article class="card form-card">
+            <h3>Contract setup</h3>
+            <label>Registry address</label>
+            <div class="inline-input">
+              <input id="registryAddress" placeholder="0x..." />
+              <button id="defaultAddressBtn" class="secondary">Default</button>
+            </div>
+            <p class="hint">Dán địa chỉ in ra sau khi deploy contract bằng Hardhat.</p>
+
+            <label>Merkle root</label>
+            <input id="rootInput" placeholder="0xabc..." />
+            <div class="button-row">
+              <button id="registerBtn" class="ghost">Direct registerRoot(root)</button>
+              <button id="issuerBtn" class="secondary">Check issuer</button>
+            </div>
+            <p class="hint">Direct register chỉ dùng để test nhanh. Khi trình bày nên dùng luồng ký EIP-712 bên phải.</p>
+          </article>
+
+          <article class="card signature-card">
+            <h3>ECC / EIP-712 signature</h3>
+            <div class="process-strip">
+              <span>Issuer wallet</span><i></i><span>Sign typed data</span><i></i><span>On-chain verify</span>
+            </div>
+            <label>Signature timestamp</label>
+            <div class="inline-input">
+              <input id="signatureTimestamp" placeholder="Unix timestamp" />
+              <button id="fillTimestampBtn" class="secondary">Now</button>
+            </div>
+            <label>Issuer signature</label>
+            <textarea id="signatureOutput" placeholder="Click Sign Credential Root to create an EIP-712 signature"></textarea>
+            <div class="button-row">
+              <button id="signRootBtn" class="primary">Sign Credential Root</button>
+              <button id="registerSignedBtn" class="primary alt">registerRootWithSignature(...)</button>
+            </div>
+            <p class="hint">Ví ký phải là authorized issuer. Đây là phần khớp trực tiếp yêu cầu ECC của đề.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="verify" class="page">
+        <div class="section-title">
+          <span>Verifier</span>
+          <h2>Xác minh credential</h2>
+          <p>Verifier kiểm tra Merkle proof, issuer và trạng thái revoke mà không cần xem toàn bộ transcript.</p>
+        </div>
+
+        <div class="grid two">
+          <article class="card form-card">
+            <h3>Merkle proof</h3>
+            <label>Leaf</label>
+            <input id="leafInput" placeholder="0xleaf..." />
+            <label>Proof JSON array</label>
+            <textarea id="proofInput" placeholder='["0xproof1", "0xproof2"]'></textarea>
+            <button id="verifyBtn" class="primary full">verifyProof(proof, root, leaf)</button>
+          </article>
+
+          <article class="card status-card">
+            <h3>Registry status</h3>
+            <p class="hint">Revocation list giúp verifier từ chối credential đã bị thu hồi.</p>
+            <div class="button-row vertical">
+              <button id="revokedBtn" class="secondary">Check isRevoked(root)</button>
+              <button id="revokeBtn" class="danger">revokeRoot(root)</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="output-dock">
+        <div class="output-title"><span class="pulse"></span><b>Execution Output</b></div>
+        <pre id="output">Ready. Connect wallet, set registry address, then generate/register a Merkle root.</pre>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

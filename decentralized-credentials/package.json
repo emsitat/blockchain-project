@@ -1,0 +1,33 @@
+{
+  "name": "decentralized-credentials",
+  "version": "1.0.0",
+  "description": "Decentralized Academic Credential System with Selective Disclosure (demo)",
+  "main": "index.js",
+  "scripts": {
+    "test": "hardhat test",
+    "compile": "hardhat compile",
+    "issuer": "node scripts/issuer.js",
+    "holder": "node scripts/holder.js",
+    "hardhat:test": "hardhat test",
+    "hardhat:compile": "hardhat compile",
+    "forge:test": "forge test --gas-report",
+    "slither": "slither . --filter-paths \"node_modules|lib|test|scripts|artifacts|cache|out\"",
+    "demo:frontend": "npx http-server frontend -p 5173",
+    "demo:start": "bash start-demo.sh"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^1.0.0",
+    "@nomiclabs/hardhat-ethers": "^2.1.0",
+    "chai": "^4.3.7",
+    "ethers": "^5.7.2",
+    "hardhat": "^2.17.0",
+    "hardhat-gas-reporter": "^1.0.4",
+    "http-server": "^14.1.1",
+    "mocha": "^10.2.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^4.9.6",
+    "keccak256": "^1.0.6",
+    "merkletreejs": "^0.6.0"
+  }
+}

@@ -1,0 +1,31 @@
+'forge clean' running (wd: /home/liemm/blockchain-prj/decentralized-credentials)
+'forge config --json' running
+'forge build --build-info --skip ./test/** ./script/** --force' running (wd: /home/liemm/blockchain-prj/decentralized-credentials)
+INFO:Detectors:
+Detector: timestamp
+CredentialRegistry._registerRoot(bytes32,address,uint64) (contracts/CredentialRegistry.sol#81-86) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(_getIssuer(_root) == address(0),Root already registered) (contracts/CredentialRegistry.sol#82)
+CredentialRegistry.revokeRoot(bytes32) (contracts/CredentialRegistry.sol#91-99) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(rIssuer != address(0),Root not found) (contracts/CredentialRegistry.sol#93)
+	- require(bool,string)(msg.sender == rIssuer || hasRole(DEFAULT_ADMIN_ROLE,msg.sender),Not authorized to revoke) (contracts/CredentialRegistry.sol#94)
+CredentialRegistry.isRevoked(bytes32) (contracts/CredentialRegistry.sol#104-106) uses timestamp for comparisons
+	Dangerous comparisons:
+	- (roots[_root] & REVOKED_FLAG) != 0 (contracts/CredentialRegistry.sol#105)
+CredentialRegistry.getRootInfo(bytes32) (contracts/CredentialRegistry.sol#129-134) uses timestamp for comparisons
+	Dangerous comparisons:
+	- revokedFlag = (packed & REVOKED_FLAG) != 0 (contracts/CredentialRegistry.sol#132)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: naming-convention
+Parameter CredentialRegistry.addIssuer(address)._issuer (contracts/CredentialRegistry.sol#47) is not in mixedCase
+Parameter CredentialRegistry.removeIssuer(address)._issuer (contracts/CredentialRegistry.sol#55) is not in mixedCase
+Parameter CredentialRegistry.registerRoot(bytes32)._root (contracts/CredentialRegistry.sol#63) is not in mixedCase
+Parameter CredentialRegistry.registerRootWithSignature(bytes32,uint64,bytes)._root (contracts/CredentialRegistry.sol#72) is not in mixedCase
+Parameter CredentialRegistry.revokeRoot(bytes32)._root (contracts/CredentialRegistry.sol#91) is not in mixedCase
+Parameter CredentialRegistry.isRevoked(bytes32)._root (contracts/CredentialRegistry.sol#104) is not in mixedCase
+Parameter CredentialRegistry.issuerOfRoot(bytes32)._root (contracts/CredentialRegistry.sol#111) is not in mixedCase
+Parameter CredentialRegistry.getRootInfo(bytes32)._root (contracts/CredentialRegistry.sol#129) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+INFO:Slither:. analyzed (16 contracts with 101 detectors), 12 result(s) found
